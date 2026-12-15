@@ -52,8 +52,8 @@ def insert(table, columns, data):
 
 
 # Реальные сведения из MoMA.
-artists_df = pd.read_csv('Artists.csv', dtype=str, keep_default_na=False)
-arts_df = pd.read_csv('Artworks.csv', dtype=str, keep_default_na=False)
+artists_df = pd.read_csv('moma_data/Artists.csv', dtype=str, keep_default_na=False)
+arts_df = pd.read_csv('moma_data/Artworks.csv', dtype=str, keep_default_na=False)
 
 source_artists = {}
 if 'ArtistBio' not in artists_df.columns:
@@ -275,7 +275,7 @@ for i in range(len(arts)):
         movements.append((i + 1, previous, hall, timestamp(1400, 480)))
 
 counts = []
-with open('data.sql', 'w', encoding='utf-8') as f:
+with open('sql/generated_data.sql', 'w', encoding='utf-8') as f:
     f.write('-- ArtMuseum\n')
     f.write('-- MoMA Collection (CC0): https://github.com/MuseumofModernArt/collection\n')
     f.write('-- Стили назначены условно, а внутренние процессы смоделированы\n')
@@ -305,7 +305,7 @@ with open('data.sql', 'w', encoding='utf-8') as f:
     insert('restorations', 'art_id, planned_date, completed_date, status', restorations)
 
 # Соответствие исходным ID MoMA для проверки происхождения записей.
-with open('moma_mapping.txt', 'w', encoding='utf-8') as f:
+with open('moma_data/moma_mapping.txt', 'w', encoding='utf-8') as f:
     f.write('art_id — MoMA ObjectID\n')
     for i in range(len(works)):
         f.write(f'{i + 1} — {works[i][0]}\n')
@@ -314,4 +314,4 @@ with open('moma_mapping.txt', 'w', encoding='utf-8') as f:
         f.write(f'{artist_ids[source_id]} — {source_id}\n')
 
 print('Всего записей:', sum(counts))
-print('Готово: data.sql')
+print('Готово: sql/generated_data.sql')

@@ -50,23 +50,25 @@ ArtMuseum — учебный проект по дисциплине «Базы �
 
 | Файл | Назначение |
 | --- | --- |
-| `schema.sql` | Создание схемы, таблиц и ограничений целостности |
-| `data.sql` | Заполнение базы данных |
-| `queries.sql` | Четыре SQL-запроса |
-| `views.sql` | Представления популярности выставок и движения коллекции |
-| `erd_schema.pgerd` | ER-диаграмма для pgAdmin 4 |
-| `generate_data.py` | Генерация данных |
-| `Artists.csv`, `Artworks.csv` | Исходные данные MoMA |
-| `moma_mapping.txt` | Соответствие идентификаторов базы идентификаторам MoMA |
+| `sql/schema.sql` | Создание схемы, таблиц и ограничений целостности |
+| `sql/generated_data.sql` | Заполнение базы данных |
+| `sql/queries.sql` | Четыре SQL-запроса |
+| `sql/views.sql` | Представления популярности выставок и движения коллекции |
+| `sql/procedures.sql` | Хранимые процедуры |
+| `docs/erd_schema.pgerd` | ER-диаграмма для pgAdmin 4 |
+| `scripts/generate_data.py` | Генерация данных |
+| `moma_data/Artists.csv`, `moma_data/Artworks.csv` | Исходные данные MoMA |
+| `moma_data/moma_mapping.txt` | Соответствие идентификаторов базы идентификаторам MoMA |
 
 ## Запуск проекта
 
 1. Открыть pgAdmin и подключиться к существующей базе PostgreSQL.
 2. Открыть Query Tool и последовательно выполнить скрипты:
-   - `art_museum_schema.sql`;
-   - `art_museum_data.sql`;
-   - `art_museum_queries.sql`;
-   - `art_museums_view_1_2.sql`.
+   - `sql/schema.sql`;
+   - `sql/generated_data.sql`;
+   - `sql/queries.sql`;
+   - `sql/views.sql`,
+   - `sql/procedures.sql`.
 3. Для просмотра результатов представлений выполнить запросы:
 
 ```sql
@@ -78,11 +80,11 @@ SELECT * FROM art_museum.v_collection_movements;
 
 ### Повторная генерация данных
 
-Готовый SQL-скрипт заполнения уже включен в проект, поэтому для развертывания базы Python не требуется. При необходимости данные можно сгенерировать повторно. Для этого нужно разместить оба CSV-файла рядом с генератором и выполнить из этой папки:
+Готовый SQL-скрипт заполнения уже включен в проект, поэтому для развертывания базы Python не требуется. При необходимости данные можно сгенерировать повторно, выполнив следующие команды из корня репозитория:
 
 ```bash
 pip install pandas
-python generate_art_museum_data.py
+python scripts/generate_data.py
 ```
 
-Будут созданы или перезаписаны файлы `art_museum_data.sql` и `moma_mapping.txt`. Даты смоделированных событий рассчитываются относительно даты загрузки SQL-скрипта в PostgreSQL.
+Будут созданы или перезаписаны файлы `sql/generated_data.sql` и `moma_data/moma_mapping.txt`. Даты смоделированных событий рассчитываются относительно даты загрузки SQL-скрипта в PostgreSQL.
