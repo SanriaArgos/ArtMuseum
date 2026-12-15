@@ -34,3 +34,43 @@ CALL art_museum.check_exhibition(1);
 CALL art_museum.check_exhibition(2);
 CALL art_museum.check_exhibition(3);
 CALL art_museum.check_exhibition(4);
+
+
+-- План реставраций
+SET search_path TO art_museum, public;
+
+CREATE OR REPLACE PROCEDURE plan_restorations()
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    INSERT INTO restorations(art_id, planned_date, status)
+    SELECT candidates.art_id,
+           GREATEST(candidates.next_restoration_date, CURRENT_DATE + (candidates.queue_position - 1) * 7),
+           'planned'
+    FROM (
+        SELECT a.art_id,
+               (COALESCE(a.last_restoration_date, a.acquisition_date) + a.restoration_interval_months * INTERVAL '1 month')::date AS next_restoration_date,
+               ROW_NUMBER() OVER (
+                   ORDER BY (10 - a.condition_score) * 2
+                          + a.value_score
+                          + (SELECT COUNT(*) FROM exhibition_arts ea
+                             WHERE ea.art_id = a.art_id) DESC
+               )::int AS queue_position
+        FROM arts a	
+        WHERE (COALESCE(a.last_restoration_date, a.acquisition_date) + a.restoration_interval_months * INTERVAL '1 month')::date <= CURRENT_DATE + 365
+          AND NOT EXISTS (SELECT 1 FROM restorations r WHERE r.art_id = a.art_id AND r.status IN ('planned', 'in_progress'))
+	) candidates;
+END;
+$$;
+
+CALL plan_restorations();
+
+SELECT a.title,
+       a.condition_score,
+       a.value_score,
+       (SELECT COUNT(*) FROM exhibition_arts ea WHERE ea.art_id = a.art_id) AS exhibitions_count,
+       r.planned_date
+FROM restorations r
+JOIN arts a ON a.art_id = r.art_id
+WHERE r.status = 'planned'
+ORDER BY r.planned_date;
